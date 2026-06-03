@@ -30,7 +30,7 @@ Die folgenden Fälle wurden per Node-Skript gegen die verwendeten Formeln geprü
 - Ehepartner neu: Partner zahlt `120 EUR`, Hauptperson liegt unter Mindestbeitrag; im Modell keine abgeleitete neue Partnerzulage.
 - Steuer: `1.200 EUR` Eigenbeitrag plus `175 EUR` Zulage bei `35 %` Grenzsteuersatz ergibt `306,25 EUR` zusätzliche Steuerwirkung.
 - Rendite: `1.000 EUR` jährlicher Zufluss, `5 %`, drei Jahre ergibt `3.152,50 EUR`.
-- Auszahlung: `120.000 EUR` Kapital, `25 %` Steuer, 85er Modellrate ab 65 ergibt `375 EUR` netto pro Monat; bei Betrachtungsalter 90 steigt die kumulierte Alt-/Leibrentenmodellzahlung weiter, während der neue Auszahlplan bis 85 im Modell bei der 85er-Summe stehen bleibt.
+- Auszahlung: `120.000 EUR` Kapital, `25 %` Steuer, 85er Modellrate ab 65 ergibt `375 EUR` netto pro Monat; ein manuell eingegebenes Betrachtungsalter unter 85 wird auf 85 korrigiert. Bei Betrachtungsalter 90 steigt die kumulierte Alt-/Leibrentenmodellzahlung weiter, während der neue Auszahlplan bis 85 im Modell bei der 85er-Summe stehen bleibt.
 
 ## Grenzen
 

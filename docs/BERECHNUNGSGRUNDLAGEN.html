@@ -651,7 +651,7 @@ transferWithStock = Math.max(0, stock - switchCost) * Math.pow(1 + rNew, nNew) +
 
 <ul>
 <li>Steuersatz im Alter</li>
-<li>Betrachtungsalter</li>
+<li>Betrachtungsalter, mindestens <code>85</code></li>
 <li>Darstellung: monatliche Modellrate oder kumulierte Netto-Zahlungen bis zum Betrachtungsalter</li>
 <li>Alt / Riester Auszahlung: lebenslanges 85er-Modell</li>
 <li>Neu / ab 2027 Auszahlung: Auszahlplan bis 85, Auszahlplan bis Betrachtungsalter oder lebenslange Leibrente</li>
@@ -691,10 +691,11 @@ oldMonthly = nOld / ((85 - retAgeOld) * 12)
 <p>Für die Darstellung <code>Netto-Zahlungen bis Alter</code> läuft diese Modellrate bis zum gewählten Betrachtungsalter weiter:</p>
 
 <pre><code>
-oldCum = oldMonthly * ((payEndAge - retAgeOld) * 12)
+payEndAge = Math.max(85, payEndAge)
+oldCum = oldMonthly * Math.max(monthsTo85, monthsToView)
 </code></pre>
 
-<p>Dadurch steigt der ausgewiesene kumulierte Altwert, wenn das Betrachtungsalter über 85 liegt. Das soll den Langlebigkeitseffekt einer lebenslangen Zahlung sichtbar machen. Es ist aber keine echte versicherungsmathematische Leibrentenberechnung.</p>
+<p>Dadurch wird nie ein Betrachtungsalter unter 85 gerechnet. Der ausgewiesene kumulierte Altwert steigt erst, wenn das Betrachtungsalter über 85 liegt. Das soll den Langlebigkeitseffekt einer lebenslangen Zahlung sichtbar machen. Es ist aber keine echte versicherungsmathematische Leibrentenberechnung.</p>
 
 <h3 id="neu-ab-2027">Neu / ab 2027</h3>
 
@@ -711,7 +712,7 @@ newMonthly = nNew / ((85 - retAgeNew) * 12)
 <p>Die kumulierten Zahlungen steigen nur bis Alter 85. Danach bleibt der Wert konstant:</p>
 
 <pre><code>
-newCum = newMonthly * Math.min(monthsTo85, monthsToView)
+newCum = nNew
 </code></pre>
 
 <p>Diese Variante bildet den befristeten Auszahlungsplan bis zum vollendeten 85. Lebensjahr ab.</p>
@@ -725,7 +726,7 @@ newMonthly = nNew / ((payEndAge - retAgeNew) * 12)
 newCum = nNew
 </code></pre>
 
-<p>Diese Variante bildet einen längeren Auszahlungsplan ab.</p>
+<p>Diese Variante bildet einen längeren Auszahlungsplan ab. Weil das Betrachtungsalter mindestens 85 ist, wird diese Option nie auf einen kürzeren Auszahlungsplan unter 85 verkürzt.</p>
 
 <h4 id="lebenslange-leibrente">Lebenslange Leibrente</h4>
 

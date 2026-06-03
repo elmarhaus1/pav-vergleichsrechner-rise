@@ -614,7 +614,7 @@ Das Auszahlungsmodul ist stark vereinfacht.
 Eingaben:
 
 - Steuersatz im Alter
-- Betrachtungsalter
+- Betrachtungsalter, mindestens `85`
 - Darstellung: monatliche Modellrate oder kumulierte Netto-Zahlungen bis zum Betrachtungsalter
 - Alt / Riester Auszahlung: lebenslanges 85er-Modell
 - Neu / ab 2027 Auszahlung: Auszahlplan bis 85, Auszahlplan bis Betrachtungsalter oder lebenslange Leibrente
@@ -653,10 +653,11 @@ oldMonthly = nOld / ((85 - retAgeOld) * 12)
 Für die Darstellung `Netto-Zahlungen bis Alter` läuft diese Modellrate bis zum gewählten Betrachtungsalter weiter:
 
 ```js
-oldCum = oldMonthly * ((payEndAge - retAgeOld) * 12)
+payEndAge = Math.max(85, payEndAge)
+oldCum = oldMonthly * Math.max(monthsTo85, monthsToView)
 ```
 
-Dadurch steigt der ausgewiesene kumulierte Altwert, wenn das Betrachtungsalter über 85 liegt. Das soll den Langlebigkeitseffekt einer lebenslangen Zahlung sichtbar machen. Es ist aber keine echte versicherungsmathematische Leibrentenberechnung.
+Dadurch wird nie ein Betrachtungsalter unter 85 gerechnet. Der ausgewiesene kumulierte Altwert steigt erst, wenn das Betrachtungsalter über 85 liegt. Das soll den Langlebigkeitseffekt einer lebenslangen Zahlung sichtbar machen. Es ist aber keine echte versicherungsmathematische Leibrentenberechnung.
 
 ### Neu / ab 2027
 
@@ -673,7 +674,7 @@ newMonthly = nNew / ((85 - retAgeNew) * 12)
 Die kumulierten Zahlungen steigen nur bis Alter 85. Danach bleibt der Wert konstant:
 
 ```js
-newCum = newMonthly * Math.min(monthsTo85, monthsToView)
+newCum = nNew
 ```
 
 Diese Variante bildet den befristeten Auszahlungsplan bis zum vollendeten 85. Lebensjahr ab.
@@ -687,7 +688,7 @@ newMonthly = nNew / ((payEndAge - retAgeNew) * 12)
 newCum = nNew
 ```
 
-Diese Variante bildet einen längeren Auszahlungsplan ab.
+Diese Variante bildet einen längeren Auszahlungsplan ab. Weil das Betrachtungsalter mindestens 85 ist, wird diese Option nie auf einen kürzeren Auszahlungsplan unter 85 verkürzt.
 
 #### Lebenslange Leibrente
 
