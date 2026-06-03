@@ -5,3 +5,4 @@ pav-vergleichsrechner/
 node_modules/
 .env
 .railway/
+~$*.docx

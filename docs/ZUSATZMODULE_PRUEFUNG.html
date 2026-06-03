@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Zusatzmodule: Plausibilitätsprüfung</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;line-height:1.45;color:#1d1d1f;max-width:900px;margin:40px auto;padding:0 28px}
+h1{font-size:28px;margin:0 0 18px}h2{font-size:22px;margin-top:32px;border-bottom:1px solid #ddd;padding-bottom:6px}h3{font-size:18px;margin-top:24px}
+p,li,td,th{font-size:13.5px}code{font-family:Menlo,Consolas,monospace;background:#f3f3f3;padding:1px 4px;border-radius:3px}pre{background:#f6f6f6;border:1px solid #ddd;padding:12px;overflow:auto}pre code{background:transparent;padding:0}
+table{border-collapse:collapse;width:100%;margin:12px 0}th,td{border:1px solid #ddd;padding:7px;vertical-align:top}th{background:#f2f2f2;text-align:left}blockquote{border-left:4px solid #ccc;margin-left:0;padding-left:12px;color:#555}
+</style>
+</head>
+<body>
+<h1 id="zusatzmodule-plausibilitätsprüfung">Zusatzmodule: Plausibilitätsprüfung</h1>
+
+<p>Stand: 3. Juni 2026</p>
+
+<h2 id="kurzfazit">Kurzfazit</h2>
+
+<p>Die Zusatzmodule sind als Modell- und Szenariorechnung plausibel. Sie sollten aber nicht als verbindliche Vertrags-, Steuer- oder Auszahlungsberechnung verstanden werden.</p>
+
+<p>Eine fachliche Korrektur wurde im Modul <code>Ehepartner / Haushalt</code> umgesetzt:</p>
+
+<ul>
+<li>Im neuen System richtet sich die Kinderzulage eines mittelbar zulageberechtigten Ehegatten nach den Beiträgen der unmittelbar förderberechtigten Hauptperson, nicht nach dem Partnerbeitrag.</li>
+<li>Im alten Riester-Haushaltsfall wird bei aktivem Partnervertrag eine Haushaltsquote verwendet, die Hauptperson, Partner-Grundzulage und Kinderzulagen gemeinsam berücksichtigt.</li>
+</ul>
+
+<h2 id="modulbewertung">Modulbewertung</h2>
+
+<table>
+<tr><th>Modul</th><th>Bewertung</th><th>Begründung</th></tr>
+<tr><td>Ehepartner / Haushalt</td><td>plausibel nach Korrektur</td><td>Mittelbare Berechtigung, Sockelbeiträge und Kinderzuordnung werden als Haushaltsmodell abgebildet. Echte Vertrags- und Bestandsschutzfragen bleiben Einzelfallprüfung.</td></tr>
+<tr><td>Steuern / Günstigerprüfung</td><td>plausibel als Näherung</td><td>Rechnet Sonderausgabenbasis mal Grenzsteuersatz minus Zulage. Keine echte Einkommensteuerberechnung.</td></tr>
+<tr><td>Rendite &amp; Kosten</td><td>plausibel als Kapitalprojektion</td><td>Rechnet jährliche Zuflüsse mit Netto-Rendite aus Rendite minus Kosten. Annahme: jährliche Einzahlung am Periodenende.</td></tr>
+<tr><td>Bestand &amp; Wechsel</td><td>plausibel als Kapitalpfadvergleich</td><td>Vergleicht Altvertrag fortführen, Neuansparen ohne Übertrag und Übertrag des Bestands abzüglich Wechselkosten. Garantien werden bewusst nur als Warnhinweis gezeigt.</td></tr>
+<tr><td>Auszahlung</td><td>plausibel als grobes Netto-Modell</td><td>Rechnet Kapital nach pauschalem Steuersatz und verteilt es linear über den Auszahlplan. Keine Verrentung, Rentenfaktoren oder Produktdetails.</td></tr>
+</table>
+
+<h2 id="getestete-technische-fälle">Getestete technische Fälle</h2>
+
+<p>Die folgenden Fälle wurden per Node-Skript gegen die verwendeten Formeln geprüft:</p>
+
+<ul>
+<li>Ehepartner alt: Haushaltsquote bei Hauptperson <code>48.000 EUR</code> Einkommen, zwei Kindern beim mittelbaren Partner und <code>1.000 EUR</code> Hauptbeitrag ergibt volle Haushaltszulage.</li>
+<li>Ehepartner neu: Partner zahlt <code>120 EUR</code>, Kinder beim Partner, Hauptperson zahlt <code>1.000 EUR</code>; Kinderzulage wird anhand des Hauptbeitrags berechnet.</li>
+<li>Ehepartner neu: Partner zahlt <code>120 EUR</code>, Hauptperson liegt unter Mindestbeitrag; im Modell keine abgeleitete neue Partnerzulage.</li>
+<li>Steuer: <code>1.200 EUR</code> Eigenbeitrag plus <code>175 EUR</code> Zulage bei <code>35 %</code> Grenzsteuersatz ergibt <code>306,25 EUR</code> zusätzliche Steuerwirkung.</li>
+<li>Rendite: <code>1.000 EUR</code> jährlicher Zufluss, <code>5 %</code>, drei Jahre ergibt <code>3.152,50 EUR</code>.</li>
+<li>Auszahlung: <code>120.000 EUR</code> Kapital, <code>25 %</code> Steuer, 20 Jahre Auszahlplan ergibt <code>375 EUR</code> netto pro Monat.</li>
+</ul>
+
+<h2 id="grenzen">Grenzen</h2>
+
+<p>Die Module sind bewusst transparent und grob gehalten. Nicht abgebildet werden unter anderem:</p>
+
+<ul>
+<li>echte Einkommensteuertarife,</li>
+<li>Kirchensteuer, Solidaritätszuschlag und Veranlagungsdetails,</li>
+<li>konkrete Produktkosten und Kostenverläufe,</li>
+<li>Garantien, Rentenfaktoren, Schlussüberschüsse,</li>
+<li>Storno-/Übertragungsvorgaben einzelner Anbieter,</li>
+<li>lebenslange Verrentung und biometrische Effekte,</li>
+<li>schädliche Verwendung oder förderrechtliche Einzelfälle.</li>
+</ul>
+
+</body>
+</html>

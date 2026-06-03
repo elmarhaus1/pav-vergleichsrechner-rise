@@ -444,30 +444,37 @@ spouseKVor = 0
 
 <ul>
 <li>Hauptperson unmittelbar förderberechtigt ist,</li>
-<li>Hauptperson ihren Anspruch zumindest anteilig erfüllt,</li>
 <li>Partner mindestens <code>60 EUR</code> pro Jahr einzahlt.</li>
 </ul>
 
-<p>Quote:</p>
+<p>Die Quote wird bei aktivem Partnervertrag als Haushaltsquote berechnet. Dafür werden die Zulagen der Hauptperson, die Partner-Grundzulage und die zugeordneten Kinderzulagen gemeinsam berücksichtigt.</p>
 
 <pre><code>
-oldQ = Math.min(1, A.q)
+basis = Math.min(0.04 * brutto, 2100)
+mEB = Math.max(basis - (175 + 175 + alleKinderzulagenAlt), 60)
+oldQ = Math.min(bJ &gt;= mEB ? 1 : bJ / mEB, 1)
 </code></pre>
 
-<p>Partner-Zulage:</p>
+<p>Damit folgt das Modul der Riester-Logik für unmittelbar und mittelbar berechtigte Ehegatten: Für die volle Haushaltszulage kommt es auf die Beiträge der unmittelbar begünstigten Person an; der mittelbar berechtigte Partner muss zusätzlich den Sockelbeitrag leisten.</p>
+
+<p>Partner-Zulage im Altsystem:</p>
 
 <pre><code>
-oldAnnual = 175 * oldQ + (spouseKinderAlt) * oldQ
+oldAnnual = (175 + spouseKinderAlt) * oldQ
 </code></pre>
 
-<p>Das bildet vereinfacht ab, dass ein mittelbar berechtigter Ehepartner bei eigenem Vertrag und Sockelbeitrag eine Grundzulage erhalten kann, wenn der unmittelbar berechtigte Partner seine Voraussetzungen erfüllt.</p>
+<p>Hauptpersonen-Zulage im Haushaltsmodul:</p>
+
+<pre><code>
+oldMainAnnual = (175 + mainKinderAlt) * oldQ
+</code></pre>
 
 <h3 id="neues-system-im-partnervertrag">Neues System im Partnervertrag</h3>
 
-<p>Im neuen System setzt der Rechner für den mittelbar berechtigten Partner mindestens <code>120 EUR</code> Eigenbeitrag pro Jahr voraus:</p>
+<p>Im neuen System setzt der Rechner für den mittelbar berechtigten Partner mindestens <code>120 EUR</code> Eigenbeitrag pro Jahr voraus. Außerdem muss die Hauptperson im Modell selbst einen gültigen geförderten Beitrag leisten, weil die Zulagenhöhe der mittelbar berechtigten Person von deren geförderten Beiträgen abgeleitet wird.</p>
 
 <pre><code>
-valid = sJ &gt;= 120
+valid = sJ &gt;= 120 &amp;&amp; N.valid
 </code></pre>
 
 <p>Die neue Grundzulage:</p>
@@ -481,10 +488,12 @@ valid ? Math.min(175, N.g) : 0
 <p>Kinderzulage im Partnervertrag:</p>
 
 <pre><code>
-(spouseKAb + spouseKVor) * Math.min(sJ, 300)
+(spouseKAb + spouseKVor) * Math.min(bJ, 300)
 </code></pre>
 
-<p>Das ist eine Modellvereinfachung, weil echte Kinderzuordnung, Vertragsinhaberschaft und Förderberechtigung in der Praxis geprüft werden müssen.</p>
+<p>Auch die Kinderzulage eines mittelbar zulageberechtigten Ehegatten wird im Modell anhand der Beiträge der unmittelbar förderberechtigten Hauptperson berechnet. Das folgt der BMF-Entwurfsformulierung, dass bei Kinderzulagen eines mittelbar zulageberechtigten Ehegatten die geförderten Altersvorsorgebeiträge des anderen Ehegatten zu Grunde zu legen sind.</p>
+
+<p>Das Modul bleibt trotzdem eine Modellvereinfachung, weil echte Kinderzuordnung, Vertragsinhaberschaft, Bestandsschutz und Förderberechtigung im Einzelfall geprüft werden müssen.</p>
 
 <h2 id="steuern-und-günstigerprüfung">Steuern und Günstigerprüfung</h2>
 
