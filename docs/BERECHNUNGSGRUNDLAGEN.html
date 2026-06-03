@@ -1,0 +1,883 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Berechnungsgrundlagen: pAV Vergleichsrechner Rise</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;line-height:1.45;color:#1d1d1f;max-width:900px;margin:40px auto;padding:0 28px}
+h1{font-size:28px;margin:0 0 18px}h2{font-size:22px;margin-top:32px;border-bottom:1px solid #ddd;padding-bottom:6px}h3{font-size:18px;margin-top:24px}
+p,li,td,th{font-size:13.5px}code{font-family:Menlo,Consolas,monospace;background:#f3f3f3;padding:1px 4px;border-radius:3px}pre{background:#f6f6f6;border:1px solid #ddd;padding:12px;overflow:auto}pre code{background:transparent;padding:0}
+table{border-collapse:collapse;width:100%;margin:12px 0}th,td{border:1px solid #ddd;padding:7px;vertical-align:top}th{background:#f2f2f2;text-align:left}blockquote{border-left:4px solid #ccc;margin-left:0;padding-left:12px;color:#555}
+</style>
+</head>
+<body>
+<h1 id="berechnungsgrundlagen-pav-vergleichsrechner-rise">Berechnungsgrundlagen: pAV Vergleichsrechner Rise</h1>
+
+<p>Stand: 3. Juni 2026</p>
+
+<h2 id="inhaltsverzeichnis">Inhaltsverzeichnis</h2>
+
+<p>1. <a href="#zweck-des-rechners">Zweck des Rechners</a></p>
+<p>2. <a href="#eingaben-und-grundbegriffe">Eingaben und Grundbegriffe</a></p>
+<p>3. <a href="#basisvergleich-riester-alt">Basisvergleich: Riester alt</a></p>
+<p>4. <a href="#basisvergleich-neue-geförderte-altersvorsorge-ab-2027">Basisvergleich: neue geförderte Altersvorsorge ab 2027</a></p>
+<p>5. <a href="#vergleichslogik-und-ergebnisanzeige">Vergleichslogik und Ergebnisanzeige</a></p>
+<p>6. <a href="#berufseinsteigerbonus">Berufseinsteigerbonus</a></p>
+<p>7. <a href="#ehepartner--und-haushaltsmodul">Ehepartner- und Haushaltsmodul</a></p>
+<p>8. <a href="#steuern-und-günstigerprüfung">Steuern und Günstigerprüfung</a></p>
+<p>9. <a href="#rendite--und-kostenprojektion">Rendite- und Kostenprojektion</a></p>
+<p>10. <a href="#bestand-und-wechsel">Bestand und Wechsel</a></p>
+<p>11. <a href="#auszahlungsmodul">Auszahlungsmodul</a></p>
+<p>12. <a href="#presets-im-rechner">Presets im Rechner</a></p>
+<p>13. <a href="#validierungsfälle">Validierungsfälle</a></p>
+<p>14. <a href="#grenzen-der-modellrechnung">Grenzen der Modellrechnung</a></p>
+<p>15. <a href="#quellen">Quellen</a></p>
+
+<h2 id="zweck-des-rechners">Zweck des Rechners</h2>
+
+<p>Der Rechner vergleicht in der Basisansicht die jährliche staatliche Zulage im bisherigen Riester-System mit der neuen geförderten privaten Altersvorsorge ab 2027.</p>
+
+<p>Die Basisansicht beantwortet bewusst nur eine eng definierte Frage:</p>
+
+<blockquote>Wie hoch ist die laufende staatliche Zulage pro Jahr im Altsystem gegenüber dem neuen System?</blockquote>
+
+<p>Der Rechner ist kein vollständiger Steuer-, Produkt- oder Rentenrechner. Die Vertiefungsmodule ergänzen Modellrechnungen, sind aber ebenfalls bewusst vereinfacht.</p>
+
+<h2 id="eingaben-und-grundbegriffe">Eingaben und Grundbegriffe</h2>
+
+<h3 id="monatlicher-eigenbeitrag">Monatlicher Eigenbeitrag</h3>
+
+<p>UI-Feld:</p>
+
+<p><code>Monatlicher Eigenbeitrag</code></p>
+
+<p>Im Code:</p>
+
+<pre><code>
+bM = +$("beitrag").value || 0
+bJ = bM * 12
+</code></pre>
+
+<p>Der Monatsbeitrag wird in einen Jahresbeitrag umgerechnet. Dieser Jahresbeitrag ist in beiden Systemen die zentrale Rechengröße.</p>
+
+<h3 id="relevantes-vorjahreseinkommen">Relevantes Vorjahreseinkommen</h3>
+
+<p>UI-Feld:</p>
+
+<p><code>Relevantes Vorjahreseinkommen</code></p>
+
+<p>Im Code:</p>
+
+<pre><code>
+brutto = moneyVal("brutto")
+</code></pre>
+
+<p>Das Vorjahreseinkommen ist nur für die Riester-Altlogik relevant, weil dort der Mindesteigenbeitrag aus 4 Prozent der relevanten Vorjahres-Bemessungsgrundlage abgeleitet wird.</p>
+
+<p>Für die neue Förderung ab 2027 spielt das Einkommen in der Zulagenlogik des Rechners keine Rolle.</p>
+
+<h3 id="kinder">Kinder</h3>
+
+<p>Der Rechner unterscheidet:</p>
+
+<ul>
+<li>Kinder geboren ab 2008</li>
+<li>Kinder geboren vor 2008</li>
+</ul>
+
+<p>Diese Unterscheidung ist nur im Altsystem relevant:</p>
+
+<ul>
+<li>ab 2008 geboren: <code>300 EUR</code> Kinderzulage pro Jahr</li>
+<li>vor 2008 geboren: <code>185 EUR</code> Kinderzulage pro Jahr</li>
+</ul>
+
+<p>Im neuen System wird nicht nach Geburtsjahr unterschieden. Dort rechnet der Rechner je kindergeldberechtigtem Kind mit maximal <code>300 EUR</code> Kinderzulage.</p>
+
+<h3 id="abschluss-vor-dem-25-lebensjahr">Abschluss vor dem 25. Lebensjahr</h3>
+
+<p>UI-Feld:</p>
+
+<p><code>Abschluss vor dem 25. Lebensjahr</code></p>
+
+<p>Im Code:</p>
+
+<pre><code>
+u25 = $("u25").checked
+</code></pre>
+
+<p>Aktiviert den einmaligen Berufseinsteigerbonus von <code>200 EUR</code>.</p>
+
+<h3 id="unmittelbar-förderberechtigt-im-altsystem">Unmittelbar förderberechtigt im Altsystem</h3>
+
+<p>UI-Feld:</p>
+
+<p><code>Unmittelbar förderberechtigt (Altsystem)</code></p>
+
+<p>Im Code:</p>
+
+<pre><code>
+ok = $("ok").checked
+</code></pre>
+
+<p>Ist diese Option deaktiviert, setzt der Rechner die Riester-Zulage der Hauptperson auf <code>0 EUR</code>. Das bildet Fälle ab, in denen kein eigenständiger Riester-Zugang besteht.</p>
+
+<h2 id="basisvergleich-riester-alt">Basisvergleich: Riester alt</h2>
+
+<p>Die Riester-Altlogik wird in <code>calcAlt(...)</code> berechnet.</p>
+
+<pre><code>
+function calcAlt(bJ, brutto, kAb, kVor, u25, ok) {
+  if (!ok) return { ok:false, ... };
+  var g0 = 175;
+  var k0 = kAb * 300 + kVor * 185;
+  var b0 = u25 ? 200 : 0;
+  var soll = g0 + k0;
+  var basis = Math.min(.04 * brutto, 2100);
+  var mEB = Math.max(basis - soll, 60);
+  var q = Math.min(bJ &gt;= mEB ? 1 : (mEB &gt; 0 ? bJ / mEB : 1), 1);
+  return {
+    g: g0 * q,
+    k: k0 * q,
+    b: b0 * q,
+    annual: soll * q,
+    first: (soll + b0) * q,
+    mEB: mEB,
+    q: q,
+    gekuerzt: q &lt; .999
+  };
+}
+</code></pre>
+
+<h3 id="schritt-1-zugang-prüfen">Schritt 1: Zugang prüfen</h3>
+
+<p>Wenn <code>ok === false</code>, wird keine Riester-Zulage berechnet:</p>
+
+<pre><code>
+if (!ok) return { ok:false, annual:0, ... }
+</code></pre>
+
+<p>Das ist eine bewusste Vereinfachung für die Hauptperson. Mittelbare Ehegattenfälle werden nur im optionalen Haushaltsmodul modelliert.</p>
+
+<h3 id="schritt-2-volle-zulage-bestimmen">Schritt 2: Volle Zulage bestimmen</h3>
+
+<p>Grundzulage:</p>
+
+<pre><code>
+g0 = 175
+</code></pre>
+
+<p>Kinderzulage:</p>
+
+<pre><code>
+k0 = kAb * 300 + kVor * 185
+</code></pre>
+
+<p>Volle laufende Zulage ohne Berufseinsteigerbonus:</p>
+
+<pre><code>
+soll = g0 + k0
+</code></pre>
+
+<h3 id="schritt-3-mindesteigenbeitrag-bestimmen">Schritt 3: Mindesteigenbeitrag bestimmen</h3>
+
+<p>Ausgangspunkt:</p>
+
+<pre><code>
+basis = Math.min(0.04 * brutto, 2100)
+</code></pre>
+
+<p>Der Rechner nimmt 4 Prozent des relevanten Vorjahreseinkommens, deckelt diesen Wert aber bei <code>2.100 EUR</code>.</p>
+
+<p>Dann wird der Zulagenanspruch abgezogen:</p>
+
+<pre><code>
+mEB = Math.max(basis - soll, 60)
+</code></pre>
+
+<p>Der Sockelbeitrag beträgt mindestens <code>60 EUR</code>.</p>
+
+<p>Beispiel:</p>
+
+<ul>
+<li>Vorjahreseinkommen: <code>50.000 EUR</code></li>
+<li>4 Prozent: <code>2.000 EUR</code></li>
+<li>Grundzulage: <code>175 EUR</code></li>
+<li>Mindesteigenbeitrag: <code>2.000 - 175 = 1.825 EUR</code></li>
+</ul>
+
+<h3 id="schritt-4-kürzungsquote-bestimmen">Schritt 4: Kürzungsquote bestimmen</h3>
+
+<p>Wenn der tatsächlich geleistete Jahresbeitrag <code>bJ</code> mindestens dem Mindesteigenbeitrag entspricht, beträgt die Quote <code>1</code>.</p>
+
+<p>Andernfalls:</p>
+
+<pre><code>
+q = bJ / mEB
+</code></pre>
+
+<p>Die Quote wird auf maximal <code>1</code> begrenzt:</p>
+
+<pre><code>
+Math.min(..., 1)
+</code></pre>
+
+<h3 id="schritt-5-zulage-anteilig-kürzen">Schritt 5: Zulage anteilig kürzen</h3>
+
+<p>Grundzulage:</p>
+
+<pre><code>
+g = 175 * q
+</code></pre>
+
+<p>Kinderzulage:</p>
+
+<pre><code>
+k = k0 * q
+</code></pre>
+
+<p>Jährliche laufende Zulage:</p>
+
+<pre><code>
+annual = (175 + Kinderzulagen) * q
+</code></pre>
+
+<p>Berufseinsteigerbonus im ersten Jahr:</p>
+
+<pre><code>
+first = (soll + b0) * q
+</code></pre>
+
+<p>Der Rechner kürzt den Bonus im Altsystem mit derselben Quote. Das ist konsistent mit der Logik, dass die Zulage bei zu niedrigem Eigenbeitrag anteilig gekürzt wird.</p>
+
+<h2 id="basisvergleich-neue-geförderte-altersvorsorge-ab-2027">Basisvergleich: neue geförderte Altersvorsorge ab 2027</h2>
+
+<p>Die neue Förderung wird in <code>calcNeu(...)</code> berechnet.</p>
+
+<pre><code>
+function calcNeu(bJ, kinder, u25) {
+  if (bJ &lt; 120) return { valid:false, g:0, k:0, b:0, annual:0, first:0 };
+  var g = Math.min(
+    .5 * Math.min(bJ, 360) +
+    .25 * Math.max(0, Math.min(bJ, 1800) - 360),
+    540
+  );
+  var k = kinder * Math.min(bJ, 300);
+  var b = u25 ? 200 : 0;
+  return { valid:true, g:g, k:k, b:b, annual:g+k, first:g+k+b };
+}
+</code></pre>
+
+<h3 id="schritt-1-mindestbeitrag-prüfen">Schritt 1: Mindestbeitrag prüfen</h3>
+
+<p>Für Grundzulage und Berufseinsteigerbonus setzt der Rechner einen Mindestbeitrag von <code>120 EUR</code> pro Jahr voraus:</p>
+
+<pre><code>
+if (bJ &lt; 120) return { valid:false, annual:0 }
+</code></pre>
+
+<h3 id="schritt-2-grundzulage-berechnen">Schritt 2: Grundzulage berechnen</h3>
+
+<p>Die Grundzulage ist beitragsproportional.</p>
+
+<p>Für die ersten <code>360 EUR</code> Eigenbeitrag:</p>
+
+<pre><code>
+0.5 * Math.min(bJ, 360)
+</code></pre>
+
+<p>Für weitere Eigenbeiträge bis <code>1.800 EUR</code>:</p>
+
+<pre><code>
+0.25 * Math.max(0, Math.min(bJ, 1800) - 360)
+</code></pre>
+
+<p>Deckel:</p>
+
+<pre><code>
+Math.min(..., 540)
+</code></pre>
+
+<p>Beispiele:</p>
+
+<table>
+<tr><th>Jahresbeitrag</th><th>Rechnung</th><th>Grundzulage</th></tr>
+<tr><td><code>120 EUR</code></td><td>50 Prozent von 120</td><td><code>60 EUR</code></td></tr>
+<tr><td><code>300 EUR</code></td><td>50 Prozent von 300</td><td><code>150 EUR</code></td></tr>
+<tr><td><code>360 EUR</code></td><td>50 Prozent von 360</td><td><code>180 EUR</code></td></tr>
+<tr><td><code>1.800 EUR</code></td><td>180 + 25 Prozent von 1.440</td><td><code>540 EUR</code></td></tr>
+</table>
+
+<h3 id="schritt-3-kinderzulage-berechnen">Schritt 3: Kinderzulage berechnen</h3>
+
+<p>Im neuen System:</p>
+
+<pre><code>
+k = kinder * Math.min(bJ, 300)
+</code></pre>
+
+<p>Das bedeutet:</p>
+
+<ul>
+<li>je Kind gibt es <code>1 EUR</code> Kinderzulage pro <code>1 EUR</code> Eigenbeitrag</li>
+<li>maximal <code>300 EUR</code> je Kind und Jahr</li>
+<li>keine Unterscheidung nach Geburtsjahr</li>
+</ul>
+
+<p>Beispiel:</p>
+
+<ul>
+<li>Jahresbeitrag: <code>300 EUR</code></li>
+<li>2 Kinder</li>
+<li>Grundzulage: <code>150 EUR</code></li>
+<li>Kinderzulage: <code>2 * 300 = 600 EUR</code></li>
+<li>Gesamt: <code>750 EUR</code></li>
+</ul>
+
+<h3 id="schritt-4-berufseinsteigerbonus">Schritt 4: Berufseinsteigerbonus</h3>
+
+<pre><code>
+b = u25 ? 200 : 0
+</code></pre>
+
+<p>Der Bonus wird als einmalige Zulage im ersten Jahr ausgewiesen, aber nicht in die dauerhafte Jahresdifferenz eingerechnet.</p>
+
+<h2 id="vergleichslogik-und-ergebnisanzeige">Vergleichslogik und Ergebnisanzeige</h2>
+
+<p>Die zentrale Berechnung erfolgt in <code>compute()</code>.</p>
+
+<p>Für die Hauptperson:</p>
+
+<pre><code>
+A = calcAlt(...)
+N = calcNeu(...)
+</code></pre>
+
+<p>Die Basiswerte:</p>
+
+<pre><code>
+oldAnnual = A.ok ? A.annual : 0
+newAnnual = N.valid ? N.annual : 0
+diff = newAnnual - oldAnnual
+</code></pre>
+
+<h3 id="gewinnerkarte">Gewinnerkarte</h3>
+
+<p>Wenn <code>diff &gt; 0</code>, markiert der Rechner die neue Förderung als vorteilhaft.</p>
+
+<p>Wenn <code>diff &lt; 0</code>, markiert er Riester als vorteilhaft.</p>
+
+<p>Wenn kein Riester-Zugang besteht, aber die neue Förderung gültig ist, zeigt der Rechner <code>Neuer Zugang</code>.</p>
+
+<h3 id="balkendiagramm">Balkendiagramm</h3>
+
+<p>Die Balken werden relativ zum größeren Wert skaliert:</p>
+
+<pre><code>
+m = Math.max(a, n, 300)
+</code></pre>
+
+<p>Dadurch bleiben auch kleine Werte sichtbar, ohne dass die Darstellung bei <code>0 EUR</code> unbrauchbar wird.</p>
+
+<h3 id="prozentdifferenz">Prozentdifferenz</h3>
+
+<p>Wenn im Altsystem eine Zulage existiert:</p>
+
+<pre><code>
+p = Math.round(diff / a * 100)
+</code></pre>
+
+<p>Bei keinem Altsystem-Zugang wird kein Prozentwert gegen <code>0</code> gebildet.</p>
+
+<h2 id="berufseinsteigerbonus">Berufseinsteigerbonus</h2>
+
+<p>Der Berufseinsteigerbonus wird in beiden Systemen als einmaliger Bonus von <code>200 EUR</code> abgebildet.</p>
+
+<p>Wichtig:</p>
+
+<ul>
+<li>Er wird in den Ergebnisdetails angezeigt.</li>
+<li>Er wird in <code>first</code> eingerechnet.</li>
+<li>Er wird nicht in <code>annual</code> eingerechnet.</li>
+<li>Der Jahresvergleich basiert auf dauerhaften Zulagen, nicht auf einem einmaligen Erstjahreseffekt.</li>
+</ul>
+
+<p>UI-Hinweis:</p>
+
+<blockquote>Im ersten Jahr inklusive Bonus: ... Für die Jahresdifferenz wird der Bonus nicht dauerhaft fortgeschrieben.</blockquote>
+
+<h2 id="ehepartner-und-haushaltsmodul">Ehepartner- und Haushaltsmodul</h2>
+
+<p>Das Ehepartner-/Haushaltsmodul ist optional und wird nur in der Expertenansicht aktiv.</p>
+
+<p>Aktivierungsbedingungen:</p>
+
+<pre><code>
+inp.modSpouse &amp;&amp; $("spouseStatus").value === "indirect"
+</code></pre>
+
+<h3 id="kinderzuordnung">Kinderzuordnung</h3>
+
+<p>Der Nutzer kann wählen, ob Kinder bei der Hauptperson oder beim zweiten Partner gezählt werden.</p>
+
+<p>Wenn Kinder dem Partner zugeordnet werden:</p>
+
+<pre><code>
+mainKAb = 0
+mainKVor = 0
+spouseKAb = state.kAb
+spouseKVor = state.kVor
+</code></pre>
+
+<p>Wenn Kinder der Hauptperson zugeordnet bleiben:</p>
+
+<pre><code>
+mainKAb = state.kAb
+mainKVor = state.kVor
+spouseKAb = 0
+spouseKVor = 0
+</code></pre>
+
+<h3 id="altsystem-im-partnervertrag">Altsystem im Partnervertrag</h3>
+
+<p>Im Altsystem erhält der Partner im Modul eine Zulage, wenn:</p>
+
+<ul>
+<li>Hauptperson unmittelbar förderberechtigt ist,</li>
+<li>Hauptperson ihren Anspruch zumindest anteilig erfüllt,</li>
+<li>Partner mindestens <code>60 EUR</code> pro Jahr einzahlt.</li>
+</ul>
+
+<p>Quote:</p>
+
+<pre><code>
+oldQ = Math.min(1, A.q)
+</code></pre>
+
+<p>Partner-Zulage:</p>
+
+<pre><code>
+oldAnnual = 175 * oldQ + (spouseKinderAlt) * oldQ
+</code></pre>
+
+<p>Das bildet vereinfacht ab, dass ein mittelbar berechtigter Ehepartner bei eigenem Vertrag und Sockelbeitrag eine Grundzulage erhalten kann, wenn der unmittelbar berechtigte Partner seine Voraussetzungen erfüllt.</p>
+
+<h3 id="neues-system-im-partnervertrag">Neues System im Partnervertrag</h3>
+
+<p>Im neuen System setzt der Rechner für den mittelbar berechtigten Partner mindestens <code>120 EUR</code> Eigenbeitrag pro Jahr voraus:</p>
+
+<pre><code>
+valid = sJ &gt;= 120
+</code></pre>
+
+<p>Die neue Grundzulage:</p>
+
+<pre><code>
+valid ? Math.min(175, N.g) : 0
+</code></pre>
+
+<p>Diese Logik wurde nachträglich korrigiert. Sie folgt der BMF-Aussage, dass sich die Zulagenhöhe mittelbar Berechtigter nach den Beitragszahlungen der unmittelbar berechtigten Person richtet, aber maximal <code>175 EUR</code> beträgt.</p>
+
+<p>Kinderzulage im Partnervertrag:</p>
+
+<pre><code>
+(spouseKAb + spouseKVor) * Math.min(sJ, 300)
+</code></pre>
+
+<p>Das ist eine Modellvereinfachung, weil echte Kinderzuordnung, Vertragsinhaberschaft und Förderberechtigung in der Praxis geprüft werden müssen.</p>
+
+<h2 id="steuern-und-günstigerprüfung">Steuern und Günstigerprüfung</h2>
+
+<p>Das Steuermodul ist eine Näherung, keine Einkommensteuerberechnung.</p>
+
+<p>Funktion:</p>
+
+<pre><code>
+function tax(aid, own, maxS, rate) {
+  var S = Math.min(maxS, own + aid);
+  var tb = S * rate;
+  return { S:S, taxBenefit:tb, add:Math.max(0, tb - aid) };
+}
+</code></pre>
+
+<p>Begriffe:</p>
+
+<ul>
+<li><code>aid</code>: Zulage</li>
+<li><code>own</code>: Eigenbeitrag</li>
+<li><code>maxS</code>: maximal angesetzte Sonderausgabenbasis</li>
+<li><code>rate</code>: angenommener Grenzsteuersatz</li>
+<li><code>S</code>: angesetzte Basis</li>
+<li><code>taxBenefit</code>: rechnerische Steuerwirkung</li>
+<li><code>add</code>: zusätzliche Erstattung über die Zulage hinaus</li>
+</ul>
+
+<h3 id="altsystem">Altsystem</h3>
+
+<pre><code>
+tOld = tax(oldHouse, oldOwn, 2100, rate)
+</code></pre>
+
+<p>Der Rechner nutzt <code>2.100 EUR</code> als Höchstbetrag.</p>
+
+<h3 id="neues-system">Neues System</h3>
+
+<pre><code>
+tNew = tax(newHouse, newOwn, 1800 + newHouse, rate)
+</code></pre>
+
+<p>Der Rechner setzt als vereinfachte Basis <code>1.800 EUR</code> Eigenbeitrag zuzüglich Zulage an.</p>
+
+<h3 id="warum-nur-näherung">Warum nur Näherung?</h3>
+
+<p>Die echte Günstigerprüfung ist eine Einkommensteuerberechnung. Sie hängt u. a. ab von:</p>
+
+<ul>
+<li>zu versteuerndem Einkommen,</li>
+<li>Familienstand,</li>
+<li>weiteren Sonderausgaben,</li>
+<li>Solidaritätszuschlag,</li>
+<li>Kirchensteuer,</li>
+<li>Tarifverlauf,</li>
+<li>konkreter Veranlagung.</li>
+</ul>
+
+<p>Der Rechner nutzt deshalb nur einen frei wählbaren Grenzsteuersatz und weist die Vereinfachung im UI aus.</p>
+
+<h2 id="rendite-und-kostenprojektion">Rendite- und Kostenprojektion</h2>
+
+<p>Die Projektion ist eine Kapitalmodellrechnung.</p>
+
+<p>Zentrale Funktion:</p>
+
+<pre><code>
+function fv(pmt, rate, n) {
+  if (n &lt;= 0) return 0;
+  if (Math.abs(rate) &lt; 1e-7) return pmt * n;
+  return pmt * ((Math.pow(1 + rate, n) - 1) / rate);
+}
+</code></pre>
+
+<h3 id="eingaben">Eingaben</h3>
+
+<ul>
+<li>Alter heute</li>
+<li>Rentenbeginn alt</li>
+<li>Rentenbeginn neu</li>
+<li>Rendite vor Kosten alt</li>
+<li>Effektivkosten alt</li>
+<li>Rendite vor Kosten neu</li>
+<li>Effektivkosten neu</li>
+</ul>
+
+<h3 id="netto-rendite">Netto-Rendite</h3>
+
+<pre><code>
+rOld = (retOld - costOld) / 100
+rNew = (retNew - costNew) / 100
+</code></pre>
+
+<h3 id="laufzeit">Laufzeit</h3>
+
+<pre><code>
+nOld = retAgeOld - age
+nNew = retAgeNew - age
+</code></pre>
+
+<p>Die Laufzeit wird auf mindestens <code>0</code> begrenzt.</p>
+
+<h3 id="jährlicher-zufluss">Jährlicher Zufluss</h3>
+
+<p>Alt:</p>
+
+<pre><code>
+oldOwn + oldHouse + optionalSteuererstattung
+</code></pre>
+
+<p>Neu:</p>
+
+<pre><code>
+newOwn + newHouse + optionalSteuererstattung
+</code></pre>
+
+<p>Wenn das Steuermodul aktiv ist und <code>In Projektion reinvestieren</code> gewählt wurde, wird die zusätzliche Steuererstattung in die Projektion eingerechnet.</p>
+
+<h2 id="bestand-und-wechsel">Bestand und Wechsel</h2>
+
+<p>Das Modul modelliert:</p>
+
+<ul>
+<li>aktuelles Riester-Guthaben,</li>
+<li>Garantiewert,</li>
+<li>Wechselkosten,</li>
+<li>Fortführung im Altsystem,</li>
+<li>Übertrag ins neue Modell.</li>
+</ul>
+
+<h3 id="altvertrag-fortführen">Altvertrag fortführen</h3>
+
+<pre><code>
+oldWithStock = stock * Math.pow(1 + rOld, nOld) + fvOld
+</code></pre>
+
+<h3 id="übertrag-ins-neue-modell">Übertrag ins neue Modell</h3>
+
+<pre><code>
+transferWithStock = Math.max(0, stock - switchCost) * Math.pow(1 + rNew, nNew) + fvNew
+</code></pre>
+
+<h3 id="garantiewert">Garantiewert</h3>
+
+<p>Der Garantiewert wird nicht mathematisch in die Entscheidung eingerechnet. Er wird als Warnhinweis angezeigt:</p>
+
+<blockquote>Ein Wechsel kann Garantien verändern oder entfallen lassen.</blockquote>
+
+<p>Das ist bewusst so, weil Garantiebedingungen produktabhängig sind und nicht pauschal modelliert werden können.</p>
+
+<h2 id="auszahlungsmodul">Auszahlungsmodul</h2>
+
+<p>Das Auszahlungsmodul ist stark vereinfacht.</p>
+
+<p>Eingaben:</p>
+
+<ul>
+<li>Steuersatz im Alter</li>
+<li>Auszahlplan bis Alter</li>
+<li>Darstellung: monatliche Modellrate oder Netto-Kapitalwert</li>
+</ul>
+
+<h3 id="kapitalbasis">Kapitalbasis</h3>
+
+<p>Wenn das Bestandsmodul aktiv ist:</p>
+
+<pre><code>
+gOld = oldWithStock
+gNew = transferWithStock
+</code></pre>
+
+<p>Sonst:</p>
+
+<pre><code>
+gOld = fvOld
+gNew = fvNew
+</code></pre>
+
+<h3 id="netto-nach-steuer">Netto nach Steuer</h3>
+
+<pre><code>
+nOld = gOld * (1 - taxRetire)
+nNew = gNew * (1 - taxRetire)
+</code></pre>
+
+<h3 id="monatliche-modellrate">Monatliche Modellrate</h3>
+
+<pre><code>
+mOld = (payEndAge - retAgeOld) * 12
+mNew = (payEndAge - retAgeNew) * 12
+</code></pre>
+
+<p>Die Monatsrate:</p>
+
+<pre><code>
+nOld / mOld
+nNew / mNew
+</code></pre>
+
+<h3 id="nicht-enthalten">Nicht enthalten</h3>
+
+<p>Nicht modelliert werden:</p>
+
+<ul>
+<li>Rentenfaktoren,</li>
+<li>biometrische Verrentung,</li>
+<li>Garantierenten,</li>
+<li>Kapitalwahlrechte,</li>
+<li>Teilkapitalauszahlung,</li>
+<li>Kranken- und Pflegeversicherungsbeiträge,</li>
+<li>reale Steuerprogression im Alter.</li>
+</ul>
+
+<h2 id="presets-im-rechner">Presets im Rechner</h2>
+
+<p>Der Rechner enthält vier Beispielprofile:</p>
+
+<pre><code>
+markus: {
+  bM: 150,
+  brutto: 60000,
+  kAb: 1,
+  kVor: 0,
+  u25: false,
+  ok: false,
+  age: 38,
+  spouse: 0
+}
+</code></pre>
+
+<p>Markus modelliert eine selbstständige Person ohne Riester-Zugang.</p>
+
+<pre><code>
+silke: {
+  bM: 100,
+  brutto: 48000,
+  kAb: 2,
+  kVor: 0,
+  u25: false,
+  ok: true,
+  age: 43,
+  spouse: 0
+}
+</code></pre>
+
+<p>Silke modelliert einen aktiven Riester-Bestand mit zwei Kindern.</p>
+
+<pre><code>
+leon: {
+  bM: 150,
+  brutto: 30000,
+  kAb: 0,
+  kVor: 0,
+  u25: true,
+  ok: true,
+  age: 24,
+  spouse: 0
+}
+</code></pre>
+
+<p>Leon modelliert einen Berufseinsteiger mit Bonus.</p>
+
+<pre><code>
+gutverdiener: {
+  bM: 250,
+  brutto: 95000,
+  kAb: 1,
+  kVor: 1,
+  u25: false,
+  ok: true,
+  age: 52,
+  spouse: 0
+}
+</code></pre>
+
+<p>Das Gutverdiener-Profil modelliert hohes Einkommen mit zwei Kindern verschiedener Geburtsjahrgänge.</p>
+
+<h2 id="validierungsfälle">Validierungsfälle</h2>
+
+<h3 id="neue-förderung-mindestbeitrag">Neue Förderung: Mindestbeitrag</h3>
+
+<p>Eingabe:</p>
+
+<ul>
+<li>Jahresbeitrag <code>120 EUR</code></li>
+<li>keine Kinder</li>
+</ul>
+
+<p>Rechnung:</p>
+
+<ul>
+<li>Grundzulage: <code>50 % * 120 = 60 EUR</code></li>
+<li>Kinderzulage: <code>0 EUR</code></li>
+<li>Gesamt: <code>60 EUR</code></li>
+</ul>
+
+<h3 id="neue-förderung-mutter-mit-zwei-kindern">Neue Förderung: Mutter mit zwei Kindern</h3>
+
+<p>Eingabe:</p>
+
+<ul>
+<li>Jahresbeitrag <code>300 EUR</code></li>
+<li>zwei Kinder</li>
+</ul>
+
+<p>Rechnung:</p>
+
+<ul>
+<li>Grundzulage: <code>50 % * 300 = 150 EUR</code></li>
+<li>Kinderzulage: <code>2 * 300 = 600 EUR</code></li>
+<li>Gesamt: <code>750 EUR</code></li>
+</ul>
+
+<h3 id="neue-förderung-maximale-grundzulage">Neue Förderung: maximale Grundzulage</h3>
+
+<p>Eingabe:</p>
+
+<ul>
+<li>Jahresbeitrag <code>1.800 EUR</code></li>
+<li>keine Kinder</li>
+</ul>
+
+<p>Rechnung:</p>
+
+<ul>
+<li>erste <code>360 EUR</code>: <code>180 EUR</code></li>
+<li>weitere <code>1.440 EUR</code>: <code>360 EUR</code></li>
+<li>Gesamt: <code>540 EUR</code></li>
+</ul>
+
+<h3 id="riester-ledig-ohne-kinder">Riester: ledig ohne Kinder</h3>
+
+<p>Eingabe:</p>
+
+<ul>
+<li>Vorjahreseinkommen <code>50.000 EUR</code></li>
+<li>keine Kinder</li>
+<li>Jahresbeitrag <code>1.825 EUR</code></li>
+</ul>
+
+<p>Rechnung:</p>
+
+<ul>
+<li>4 Prozent von <code>50.000 EUR</code>: <code>2.000 EUR</code></li>
+<li>abzüglich Grundzulage <code>175 EUR</code></li>
+<li>Mindesteigenbeitrag <code>1.825 EUR</code></li>
+<li>volle Zulage <code>175 EUR</code></li>
+</ul>
+
+<h3 id="riester-anteilige-kürzung">Riester: anteilige Kürzung</h3>
+
+<p>Eingabe:</p>
+
+<ul>
+<li>erforderlicher Mindesteigenbeitrag <code>1.825 EUR</code></li>
+<li>tatsächlicher Beitrag <code>912,50 EUR</code></li>
+</ul>
+
+<p>Rechnung:</p>
+
+<ul>
+<li>Quote: <code>912,50 / 1.825 = 0,5</code></li>
+<li>Grundzulage: <code>175 * 0,5 = 87,50 EUR</code></li>
+</ul>
+
+<h2 id="grenzen-der-modellrechnung">Grenzen der Modellrechnung</h2>
+
+<p>Der Rechner ist bewusst pragmatisch und verständlich gehalten. Daraus ergeben sich Grenzen:</p>
+
+<p>1. Die Basisansicht vergleicht Zulagen, nicht endgültige Netto-Renditen.</p>
+<p>2. Die Steuerberechnung ist keine echte Einkommensteuerveranlagung.</p>
+<p>3. Die Expertenmodule sind Szenario- und Sensitivitätsrechnungen.</p>
+<p>4. Produktkosten, Garantien, Anbieterbedingungen und Vertragsdetails können stark abweichen.</p>
+<p>5. Ehepartner- und Kinderzuordnung ist vereinfacht.</p>
+<p>6. Die neue pAV-Regelung kann durch spätere Verwaltungspraxis, Anbieterumsetzung oder gesetzliche Anpassungen präzisiert werden.</p>
+<p>7. Förderberechtigung wird im Rechner nur vereinfacht als Schalter abgebildet.</p>
+
+<h2 id="quellen">Quellen</h2>
+
+<p>BMF FAQ zur Reform der geförderten privaten Altersvorsorge:</p>
+
+<p>https://www.bundesfinanzministerium.de/Content/DE/FAQ/reform-der-privaten-altersvorsorge.html</p>
+
+<p>BMAS Überblick zur bisherigen Riester-Förderung:</p>
+
+<p>https://bmas.bund.de/DE/Soziales/Rente-und-Altersvorsorge/Zusaetzliche-Altersvorsorge/private-altersvorsorge-staatliche-foerderung.html</p>
+
+<p>Deutsche Rentenversicherung, Broschüre "Altersvorsorge - heute die Zukunft planen":</p>
+
+<p>https://www.deutsche-rentenversicherung.de/SharedDocs/Downloads/DE/Broschueren/national/altersvorsorge_heute_die_zukunft_planen.pdf?__blob=publicationFile&amp;v=5</p>
+
+<p>Verbraucherzentrale Hamburg, Beispiel zur neuen privaten Altersvorsorge:</p>
+
+<p>https://www.vzhh.de/themen/finanzen/altersvorsorge-riester-ruerup-betriebsrente/wie-soll-die-neue-private-altersvorsorge-funktionieren</p>
+
+</body>
+</html>

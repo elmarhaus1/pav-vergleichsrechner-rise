@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Projektdokumentation: pAV Vergleichsrechner Rise</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;line-height:1.45;color:#1d1d1f;max-width:900px;margin:40px auto;padding:0 28px}
+h1{font-size:28px;margin:0 0 18px}h2{font-size:22px;margin-top:32px;border-bottom:1px solid #ddd;padding-bottom:6px}h3{font-size:18px;margin-top:24px}
+p,li,td,th{font-size:13.5px}code{font-family:Menlo,Consolas,monospace;background:#f3f3f3;padding:1px 4px;border-radius:3px}pre{background:#f6f6f6;border:1px solid #ddd;padding:12px;overflow:auto}pre code{background:transparent;padding:0}
+table{border-collapse:collapse;width:100%;margin:12px 0}th,td{border:1px solid #ddd;padding:7px;vertical-align:top}th{background:#f2f2f2;text-align:left}blockquote{border-left:4px solid #ccc;margin-left:0;padding-left:12px;color:#555}
+</style>
+</head>
+<body>
+<h1 id="projektdokumentation-pav-vergleichsrechner-rise">Projektdokumentation: pAV Vergleichsrechner Rise</h1>
+
+<p>Stand: 3. Juni 2026</p>
+
+<h2 id="inhaltsverzeichnis">Inhaltsverzeichnis</h2>
+
+<p>1. <a href="#ziel-und-ergebnis">Ziel und Ergebnis</a></p>
+<p>2. <a href="#repository-und-deployment-urls">Repository und Deployment-URLs</a></p>
+<p>3. <a href="#projektstruktur">Projektstruktur</a></p>
+<p>4. <a href="#durchgeführte-änderungen">Durchgeführte Änderungen</a></p>
+<p>5. <a href="#validierung-der-rechenlogik">Validierung der Rechenlogik</a></p>
+<p>6. <a href="#lokaler-funktionstest">Lokaler Funktionstest</a></p>
+<p>7. <a href="#github-deployment">GitHub-Deployment</a></p>
+<p>8. <a href="#railway-deployment">Railway-Deployment</a></p>
+<p>9. <a href="#besonderheiten-und-bekannte-anschlussstellen">Besonderheiten und bekannte Anschlussstellen</a></p>
+<p>10. <a href="#wichtige-befehle-für-spätere-pflege">Wichtige Befehle für spätere Pflege</a></p>
+<p>11. <a href="#verwendete-quellen">Verwendete Quellen</a></p>
+
+<h2 id="ziel-und-ergebnis">Ziel und Ergebnis</h2>
+
+<p>Ziel war, die Datei <code>pAV_Vergleichsrechner_Rise.html</code> fachlich anhand öffentlich auffindbarer Beispielrechnungen und offizieller Grundlagen zu prüfen, bei Bedarf zu korrigieren und anschließend online bereitzustellen.</p>
+
+<p>Ergebnis:</p>
+
+<ul>
+<li>Die Kernlogik für Riester (Altsystem) und die geförderte private Altersvorsorge ab 2027 wurde gegen offizielle bzw. fachnahe Quellen geprüft.</li>
+<li>Eine Abweichung im optionalen Ehepartner-/Haushaltsmodul wurde korrigiert.</li>
+<li>Die App wurde als deploybare Node-Static-App vorbereitet.</li>
+<li>Der Stand wurde auf GitHub veröffentlicht.</li>
+<li>Der Stand wurde auf Railway deployed und über eine öffentliche URL erreichbar gemacht.</li>
+</ul>
+
+<h2 id="repository-und-deployment-urls">Repository und Deployment-URLs</h2>
+
+<p>GitHub:</p>
+
+<p>https://github.com/elmarhaus1/pav-vergleichsrechner-rise</p>
+
+<p>Railway Live-URL:</p>
+
+<p>https://pav-vergleichsrechner-rise-production.up.railway.app</p>
+
+<p>Lokaler Projektpfad:</p>
+
+<p><code>/Users/elmarhaus/pAV_rechner</code></p>
+
+<p>Initialer Commit:</p>
+
+<p><code>c21f4fb Add pAV comparison calculator</code></p>
+
+<h2 id="projektstruktur">Projektstruktur</h2>
+
+<p>Die für Deployment und Pflege relevanten Dateien:</p>
+
+<pre><code>
+.
+├── index.html
+├── pAV_Vergleichsrechner_Rise.html
+├── package.json
+├── server.js
+├── README.md
+├── .gitignore
+└── docs/
+    ├── PROJEKTDOKUMENTATION.md
+    ├── PROJEKTDOKUMENTATION.html
+    ├── PROJEKTDOKUMENTATION.docx
+    ├── BERECHNUNGSGRUNDLAGEN.md
+    ├── BERECHNUNGSGRUNDLAGEN.html
+    └── BERECHNUNGSGRUNDLAGEN.docx
+</code></pre>
+
+<p>Nicht deployrelevante lokale Dateien wurden ignoriert:</p>
+
+<ul>
+<li><code>.DS_Store</code></li>
+<li><code>Anmerkungen Claude.rtf</code></li>
+<li><code>Basisdatei.html</code></li>
+<li><code>pav-vergleichsrechner/</code></li>
+<li><code>node_modules/</code></li>
+<li><code>.env</code></li>
+<li><code>.railway/</code></li>
+</ul>
+
+<h2 id="durchgeführte-änderungen">Durchgeführte Änderungen</h2>
+
+<h3 id="1-prüfung-der-vorhandenen-rechnerdatei">1. Prüfung der vorhandenen Rechnerdatei</h3>
+
+<p>Geprüft wurde vor allem der JavaScript-Block in <code>pAV_Vergleichsrechner_Rise.html</code>, insbesondere:</p>
+
+<ul>
+<li><code>calcNeu(...)</code></li>
+<li><code>calcAlt(...)</code></li>
+<li><code>spouse(...)</code></li>
+<li><code>tax(...)</code></li>
+<li><code>compute(...)</code></li>
+<li>Renderlogik für Basis- und Expertenansicht</li>
+</ul>
+
+<p>Die Basisformeln für Hauptperson und Kernvergleich entsprachen den recherchierten Regeln.</p>
+
+<h3 id="2-korrektur-im-ehepartner-haushaltsmodul">2. Korrektur im Ehepartner-/Haushaltsmodul</h3>
+
+<p>In <code>spouse(...)</code> wurde die neue Grundzulage für mittelbar zulageberechtigte Ehegatten korrigiert.</p>
+
+<p>Vorher wurde die neue Partner-Grundzulage aus der eigenen Partnerzahlung berechnet und zusätzlich mit der Hauptzulage skaliert. Das war zu niedrig bzw. methodisch nicht passend.</p>
+
+<p>Korrigierte Logik:</p>
+
+<ul>
+<li>Voraussetzung: zweiter Vertrag aktiv und Partner zahlt mindestens <code>120 EUR</code> pro Jahr.</li>
+<li>Neue Grundzulage des mittelbar Berechtigten richtet sich nach den Beiträgen der unmittelbar berechtigten Hauptperson.</li>
+<li>Sie ist auf <code>175 EUR</code> begrenzt.</li>
+</ul>
+
+<p>Umgesetzte Formel:</p>
+
+<pre><code>
+valid ? Math.min(175, N.g) : 0
+</code></pre>
+
+<p>Die Kinderzulage im Partnervertrag bleibt als Modellvereinfachung abhängig vom Partner-Eigenbeitrag:</p>
+
+<pre><code>
+(inp.spouseKAb + inp.spouseKVor) * Math.min(sJ, 300)
+</code></pre>
+
+<h3 id="3-deploybare-serverhülle">3. Deploybare Serverhülle</h3>
+
+<p>Da Railway einen Webprozess benötigt, wurde eine minimale Node-Serverhülle ergänzt:</p>
+
+<ul>
+<li><code>package.json</code></li>
+<li><code>server.js</code></li>
+<li><code>index.html</code> als Kopie der Rechnerdatei</li>
+</ul>
+
+<p><code>server.js</code> liefert statische Dateien aus und nutzt den von Railway gesetzten Port:</p>
+
+<pre><code>
+const port = Number(process.env.PORT) || 3000;
+</code></pre>
+
+<p>Startbefehl:</p>
+
+<pre><code>
+npm start
+</code></pre>
+
+<h2 id="validierung-der-rechenlogik">Validierung der Rechenlogik</h2>
+
+<p>Die Validierung erfolgte anhand recherchierter Regeln und Beispielrechnungen aus offiziellen bzw. fachnahen Quellen:</p>
+
+<ul>
+<li>BMF FAQ zur Reform der geförderten privaten Altersvorsorge</li>
+<li>BMAS Riester-Überblick</li>
+<li>Deutsche Rentenversicherung: Riester-Beispielrechnungen</li>
+<li>Verbraucherzentrale Hamburg: öffentliches Beispiel zur neuen Kinderzulage</li>
+</ul>
+
+<h3 id="getestete-fälle">Getestete Fälle</h3>
+
+<p>Die folgenden Fälle wurden per Node-Skript direkt gegen die im Rechner verwendeten Formeln geprüft.</p>
+
+<table>
+<tr><th>Fall</th><th>Eingabe</th><th>Erwartung</th><th>Ergebnis</th></tr>
+<tr><td>Neue pAV Mindestbeitrag</td><td><code>120 EUR/Jahr</code>, keine Kinder</td><td><code>60 EUR</code> Grundzulage</td><td>bestanden</td></tr>
+<tr><td>Neue pAV Mutter mit 2 Kindern</td><td><code>300 EUR/Jahr</code>, 2 Kinder</td><td><code>150 EUR + 600 EUR = 750 EUR</code></td><td>bestanden</td></tr>
+<tr><td>Neue pAV maximale Grundzulage</td><td><code>1.800 EUR/Jahr</code>, keine Kinder</td><td><code>540 EUR</code> Grundzulage</td><td>bestanden</td></tr>
+<tr><td>Neue pAV unter Mindestbeitrag</td><td><code>119 EUR/Jahr</code></td><td>keine Zulage</td><td>bestanden</td></tr>
+<tr><td>Riester ledig, keine Kinder</td><td><code>50.000 EUR</code> Vorjahreseinkommen, <code>1.825 EUR</code> Beitrag</td><td>voller Anspruch, <code>175 EUR</code></td><td>bestanden</td></tr>
+<tr><td>Riester mit Kindern</td><td><code>30.000 EUR</code>, 1 Kind vor 2008, 1 Kind ab 2008, <code>540 EUR</code> Beitrag</td><td><code>660 EUR</code> Zulage</td><td>bestanden</td></tr>
+<tr><td>Riester anteilige Kürzung</td><td>50 Prozent des Mindesteigenbeitrags</td><td>50 Prozent der Zulage</td><td>bestanden</td></tr>
+<tr><td>Riester ohne unmittelbaren Zugang</td><td>Förderberechtigung deaktiviert</td><td><code>0 EUR</code> Altsystem</td><td>bestanden</td></tr>
+</table>
+
+<h3 id="ausgeführtes-testskript">Ausgeführtes Testskript</h3>
+
+<p>Das Testskript wurde als einmaliger Node-Check ausgeführt. Kernfunktionen:</p>
+
+<pre><code>
+function calcNeu(bJ, kinder, u25) {
+  if (bJ &lt; 120) return { valid: false, g: 0, k: 0, b: 0, annual: 0, first: 0 };
+  var g = Math.min(
+    .5 * Math.min(bJ, 360) +
+    .25 * Math.max(0, Math.min(bJ, 1800) - 360),
+    540
+  );
+  var k = kinder * Math.min(bJ, 300);
+  var b = u25 ? 200 : 0;
+  return { valid: true, g: g, k: k, b: b, annual: g + k, first: g + k + b };
+}
+
+function calcAlt(bJ, brutto, kAb, kVor, u25, ok) {
+  if (!ok) return { ok: false, g: 0, k: 0, b: 0, annual: 0, first: 0, mEB: 0, q: 0, gekuerzt: false };
+  var g0 = 175;
+  var k0 = kAb * 300 + kVor * 185;
+  var b0 = u25 ? 200 : 0;
+  var soll = g0 + k0;
+  var basis = Math.min(.04 * brutto, 2100);
+  var mEB = Math.max(basis - soll, 60);
+  var q = Math.min(bJ &gt;= mEB ? 1 : (mEB &gt; 0 ? bJ / mEB : 1), 1);
+  return { ok: true, g: g0 * q, k: k0 * q, b: b0 * q, annual: soll * q, first: (soll + b0) * q, mEB: mEB, q: q, gekuerzt: q &lt; .999 };
+}
+</code></pre>
+
+<p>Alle Prüffälle wurden mit <code>PASS</code> abgeschlossen.</p>
+
+<h2 id="lokaler-funktionstest">Lokaler Funktionstest</h2>
+
+<p>Der lokale Start wurde getestet mit:</p>
+
+<pre><code>
+npm start
+</code></pre>
+
+<p>In der Sandbox war der Port-Bind zunächst mit <code>EPERM</code> blockiert. Außerhalb der Sandbox startete der Server korrekt:</p>
+
+<pre><code>
+pAV Vergleichsrechner läuft auf Port 3000
+</code></pre>
+
+<p>Danach wurde die Seite per HTTP geprüft:</p>
+
+<pre><code>
+curl -sS -I http://127.0.0.1:3000/
+</code></pre>
+
+<p>Ergebnis:</p>
+
+<pre><code>
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=utf-8
+</code></pre>
+
+<p>Ein Inhaltsabruf lieferte die HTML-Seite mit dem Titel <code>Förder-Vergleichsrechner</code>.</p>
+
+<h2 id="github-deployment">GitHub-Deployment</h2>
+
+<h3 id="vorbereitung">Vorbereitung</h3>
+
+<p>Das lokale Verzeichnis war zunächst kein Git-Repository. Git wurde initialisiert:</p>
+
+<pre><code>
+git init
+git branch -M main
+</code></pre>
+
+<p>Der Branch-Schreibzugriff musste wegen Sandbox-Beschränkungen außerhalb der Sandbox ausgeführt werden.</p>
+
+<h3 id="github-authentifizierung">GitHub-Authentifizierung</h3>
+
+<p>Das vorhandene GitHub-CLI-Token war ungültig:</p>
+
+<pre><code>
+The token in default is invalid.
+</code></pre>
+
+<p>Die GitHub CLI wurde per Device-Login neu authentifiziert:</p>
+
+<pre><code>
+gh auth login -h github.com
+</code></pre>
+
+<p>GitHub meldete anschließend:</p>
+
+<pre><code>
+Logged in as elmarhaus1
+</code></pre>
+
+<h3 id="commit">Commit</h3>
+
+<p>Der initiale Commit:</p>
+
+<pre><code>
+git add -A
+git commit -m "Add pAV comparison calculator"
+</code></pre>
+
+<p>Ergebnis:</p>
+
+<pre><code>
+[main (root-commit) c21f4fb] Add pAV comparison calculator
+6 files changed, 429 insertions(+)
+</code></pre>
+
+<h3 id="repository-erstellung-und-push">Repository-Erstellung und Push</h3>
+
+<p>Das GitHub-Repository wurde erstellt und der Branch <code>main</code> gepusht:</p>
+
+<pre><code>
+gh repo create elmarhaus1/pav-vergleichsrechner-rise --public --source=. --remote=origin --push
+</code></pre>
+
+<p>Ergebnis:</p>
+
+<pre><code>
+https://github.com/elmarhaus1/pav-vergleichsrechner-rise
+branch 'main' set up to track 'origin/main'
+</code></pre>
+
+<h2 id="railway-deployment">Railway-Deployment</h2>
+
+<h3 id="ausgangszustand">Ausgangszustand</h3>
+
+<p>Der lokale Ordner war zunächst noch mit einem alten Railway-Projekt verknüpft:</p>
+
+<pre><code>
+Project: rare-vision
+Service: eurep-tool
+</code></pre>
+
+<p>Diese Verknüpfung wurde entfernt:</p>
+
+<pre><code>
+railway unlink -y
+</code></pre>
+
+<p>Danach:</p>
+
+<pre><code>
+No linked project found.
+</code></pre>
+
+<h3 id="neues-railway-projekt">Neues Railway-Projekt</h3>
+
+<p>Das neue Projekt wurde angelegt:</p>
+
+<pre><code>
+railway init -n pav-vergleichsrechner-rise
+</code></pre>
+
+<p>Der erste Lauf endete mit einem API-Timeout, aber <code>railway list</code> zeigte anschließend, dass das Projekt erstellt worden war:</p>
+
+<pre><code>
+pav-vergleichsrechner-rise
+</code></pre>
+
+<p>Danach wurde der lokale Ordner mit dem Projekt verknüpft:</p>
+
+<pre><code>
+railway link -p pav-vergleichsrechner-rise
+</code></pre>
+
+<p>Ergebnis:</p>
+
+<pre><code>
+Project pav-vergleichsrechner-rise linked successfully
+</code></pre>
+
+<h3 id="service-erstellung">Service-Erstellung</h3>
+
+<p>Ein Service wurde angelegt:</p>
+
+<pre><code>
+railway add --service pav-vergleichsrechner-rise
+</code></pre>
+
+<p>Status danach:</p>
+
+<pre><code>
+Project: pav-vergleichsrechner-rise
+Environment: production
+Service: pav-vergleichsrechner-rise
+</code></pre>
+
+<h3 id="hinweis-zur-github-integration">Hinweis zur GitHub-Integration</h3>
+
+<p>Es wurde versucht, den Railway-Service direkt mit dem GitHub-Repository zu verknüpfen:</p>
+
+<pre><code>
+railway add --service pav-vergleichsrechner-rise --repo elmarhaus1/pav-vergleichsrechner-rise
+</code></pre>
+
+<p>Railway antwortete:</p>
+
+<pre><code>
+repo not found
+</code></pre>
+
+<p>Deshalb wurde der auf GitHub gepushte lokale Stand per <code>railway up</code> deployed. GitHub enthält denselben Commit und bleibt die Codequelle; Railway ist in diesem Stand aber nicht automatisch über die GitHub-Integration verbunden. Für automatische Deployments bei künftigen Pushes sollte die GitHub-Integration im Railway-Dashboard nachträglich verbunden werden.</p>
+
+<h3 id="upload-und-build">Upload und Build</h3>
+
+<p>Deployment:</p>
+
+<pre><code>
+railway up --service pav-vergleichsrechner-rise
+</code></pre>
+
+<p>Railway Build-URL wurde ausgegeben. Der Build lief mit Railpack:</p>
+
+<pre><code>
+Railpack 0.26.0
+Detected Node
+Using npm package manager
+node 20.20.2
+npm install
+npm run start
+found 0 vulnerabilities
+</code></pre>
+
+<p>Deployment-Status:</p>
+
+<pre><code>
+railway deployment list --service pav-vergleichsrechner-rise
+</code></pre>
+
+<p>Ergebnis:</p>
+
+<pre><code>
+48190e6d-3610-4f96-80e9-dea8a2740d14 | SUCCESS | 2026-06-03 14:22:56 +02:00
+</code></pre>
+
+<h3 id="domain">Domain</h3>
+
+<p>Die öffentliche Railway-Domain wurde erzeugt:</p>
+
+<pre><code>
+railway domain --service pav-vergleichsrechner-rise
+</code></pre>
+
+<p>Ergebnis:</p>
+
+<pre><code>
+https://pav-vergleichsrechner-rise-production.up.railway.app
+</code></pre>
+
+<h3 id="live-check">Live-Check</h3>
+
+<p>HTTP-Check:</p>
+
+<pre><code>
+curl -sS -I https://pav-vergleichsrechner-rise-production.up.railway.app
+</code></pre>
+
+<p>Ergebnis:</p>
+
+<pre><code>
+HTTP/2 200
+content-type: text/html; charset=utf-8
+server: railway-hikari
+</code></pre>
+
+<p>Zusätzlich wurde die Live-Seite per <code>curl</code> abgerufen; sie enthielt die erwartete Rechner-HTML.</p>
+
+<h2 id="besonderheiten-und-bekannte-anschlussstellen">Besonderheiten und bekannte Anschlussstellen</h2>
+
+<h3 id="github-railway-automatisierung">GitHub/Railway-Automatisierung</h3>
+
+<p>Der aktuelle Railway-Deploy erfolgte per CLI-Upload (<code>railway up</code>). Das ist stabil und reproduzierbar, aber nicht dasselbe wie ein automatisches GitHub-Push-Deployment.</p>
+
+<p>Für spätere automatische Deployments:</p>
+
+<p>1. Railway Dashboard öffnen.</p>
+<p>2. Projekt <code>pav-vergleichsrechner-rise</code> wählen.</p>
+<p>3. Service <code>pav-vergleichsrechner-rise</code> wählen.</p>
+<p>4. GitHub-Repo <code>elmarhaus1/pav-vergleichsrechner-rise</code> verbinden.</p>
+<p>5. Branch <code>main</code> als Deploy-Branch setzen.</p>
+
+<h3 id="doppelte-html-dateien">Doppelte HTML-Dateien</h3>
+
+<p>Es gibt zwei HTML-Dateien:</p>
+
+<ul>
+<li><code>pAV_Vergleichsrechner_Rise.html</code>: ursprünglicher benannter Rechnerstand</li>
+<li><code>index.html</code>: Railway-Einstiegsdatei</li>
+</ul>
+
+<p>Beide Dateien enthalten aktuell denselben Inhalt. Bei künftigen Änderungen muss entweder:</p>
+
+<ul>
+<li>zuerst <code>pAV_Vergleichsrechner_Rise.html</code> geändert und anschließend nach <code>index.html</code> synchronisiert werden, oder</li>
+<li>nur noch <code>index.html</code> als produktive Quelle gepflegt werden.</li>
+</ul>
+
+<p>Empfehlung: <code>index.html</code> als deployte Quelle verwenden und <code>pAV_Vergleichsrechner_Rise.html</code> als benannte Sicherung behalten, sofern der Name weiterhin wichtig ist.</p>
+
+<h3 id="keine-verbindliche-beratung">Keine verbindliche Beratung</h3>
+
+<p>Der Rechner ist ein Modell- und Vergleichstool, kein verbindlicher Steuer- oder Beratungsrechner. Das ist im UI bereits als Hinweis enthalten. Vor allem Expertenmodule sind bewusst vereinfachte Modellrechnungen.</p>
+
+<h2 id="wichtige-befehle-für-spätere-pflege">Wichtige Befehle für spätere Pflege</h2>
+
+<p>Lokaler Start:</p>
+
+<pre><code>
+npm start
+</code></pre>
+
+<p>Status:</p>
+
+<pre><code>
+git status --short --branch
+railway status
+railway deployment list --service pav-vergleichsrechner-rise
+</code></pre>
+
+<p>Änderungen committen:</p>
+
+<pre><code>
+git add -A
+git commit -m "Beschreibung der Änderung"
+git push
+</code></pre>
+
+<p>Manuelles Railway-Deployment:</p>
+
+<pre><code>
+railway up --service pav-vergleichsrechner-rise
+</code></pre>
+
+<p>Live-Check:</p>
+
+<pre><code>
+curl -sS -I https://pav-vergleichsrechner-rise-production.up.railway.app
+</code></pre>
+
+<p>Logs:</p>
+
+<pre><code>
+railway logs --service pav-vergleichsrechner-rise --lines 200
+railway logs --build --service pav-vergleichsrechner-rise --lines 300
+</code></pre>
+
+<h2 id="verwendete-quellen">Verwendete Quellen</h2>
+
+<p>BMF FAQ zur Reform der geförderten privaten Altersvorsorge:</p>
+
+<p>https://www.bundesfinanzministerium.de/Content/DE/FAQ/reform-der-privaten-altersvorsorge.html</p>
+
+<p>BMAS Überblick zur bisherigen Riester-Förderung:</p>
+
+<p>https://bmas.bund.de/DE/Soziales/Rente-und-Altersvorsorge/Zusaetzliche-Altersvorsorge/private-altersvorsorge-staatliche-foerderung.html</p>
+
+<p>Deutsche Rentenversicherung, Broschüre "Altersvorsorge - heute die Zukunft planen":</p>
+
+<p>https://www.deutsche-rentenversicherung.de/SharedDocs/Downloads/DE/Broschueren/national/altersvorsorge_heute_die_zukunft_planen.pdf?__blob=publicationFile&amp;v=5</p>
+
+<p>Verbraucherzentrale Hamburg, neue private Altersvorsorge:</p>
+
+<p>https://www.vzhh.de/themen/finanzen/altersvorsorge-riester-ruerup-betriebsrente/wie-soll-die-neue-private-altersvorsorge-funktionieren</p>
+
+</body>
+</html>
