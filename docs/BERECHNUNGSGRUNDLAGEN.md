@@ -614,8 +614,10 @@ Das Auszahlungsmodul ist stark vereinfacht.
 Eingaben:
 
 - Steuersatz im Alter
-- Auszahlplan bis Alter
-- Darstellung: monatliche Modellrate oder Netto-Kapitalwert
+- Betrachtungsalter
+- Darstellung: monatliche Modellrate oder kumulierte Netto-Zahlungen bis zum Betrachtungsalter
+- Alt / Riester Auszahlung: lebenslanges 85er-Modell
+- Neu / ab 2027 Auszahlung: Auszahlplan bis 85, Auszahlplan bis Betrachtungsalter oder lebenslange Leibrente
 
 ### Kapitalbasis
 
@@ -640,18 +642,60 @@ nOld = gOld * (1 - taxRetire)
 nNew = gNew * (1 - taxRetire)
 ```
 
-### Monatliche Modellrate
+### Alt / Riester
+
+Das Altsystem wird im Modul als lebenslange Auszahlung modelliert. Weil der Rechner keine echten Rentenfaktoren berechnet, verwendet er eine vereinfachte 85er Modellrate:
 
 ```js
-mOld = (payEndAge - retAgeOld) * 12
-mNew = (payEndAge - retAgeNew) * 12
+oldMonthly = nOld / ((85 - retAgeOld) * 12)
 ```
 
-Die Monatsrate:
+Für die Darstellung `Netto-Zahlungen bis Alter` läuft diese Modellrate bis zum gewählten Betrachtungsalter weiter:
 
 ```js
-nOld / mOld
-nNew / mNew
+oldCum = oldMonthly * ((payEndAge - retAgeOld) * 12)
+```
+
+Dadurch steigt der ausgewiesene kumulierte Altwert, wenn das Betrachtungsalter über 85 liegt. Das soll den Langlebigkeitseffekt einer lebenslangen Zahlung sichtbar machen. Es ist aber keine echte versicherungsmathematische Leibrentenberechnung.
+
+### Neu / ab 2027
+
+Für das neue System gibt es drei auswählbare Modellvarianten.
+
+#### Auszahlplan bis 85
+
+Die Modellrate wird bis Alter 85 berechnet:
+
+```js
+newMonthly = nNew / ((85 - retAgeNew) * 12)
+```
+
+Die kumulierten Zahlungen steigen nur bis Alter 85. Danach bleibt der Wert konstant:
+
+```js
+newCum = newMonthly * Math.min(monthsTo85, monthsToView)
+```
+
+Diese Variante bildet den befristeten Auszahlungsplan bis zum vollendeten 85. Lebensjahr ab.
+
+#### Auszahlplan bis Betrachtungsalter
+
+Das Kapital wird über den gewählten Betrachtungszeitraum verteilt:
+
+```js
+newMonthly = nNew / ((payEndAge - retAgeNew) * 12)
+newCum = nNew
+```
+
+Diese Variante bildet einen längeren Auszahlungsplan ab.
+
+#### Lebenslange Leibrente
+
+Die Leibrentenoption wird im Rechner analog zum Altsystem als 85er Modellrate dargestellt:
+
+```js
+newMonthly = nNew / ((85 - retAgeNew) * 12)
+newCum = newMonthly * ((payEndAge - retAgeNew) * 12)
 ```
 
 ### Nicht enthalten
@@ -661,8 +705,8 @@ Nicht modelliert werden:
 - Rentenfaktoren,
 - biometrische Verrentung,
 - Garantierenten,
-- Kapitalwahlrechte,
-- Teilkapitalauszahlung,
+- Kapitalwahlrechte und 30-Prozent-Teilkapitalauszahlung,
+- Rentengarantiezeiten,
 - Kranken- und Pflegeversicherungsbeiträge,
 - reale Steuerprogression im Alter.
 

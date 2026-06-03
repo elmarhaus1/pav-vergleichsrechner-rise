@@ -34,7 +34,7 @@ table{border-collapse:collapse;width:100%;margin:12px 0}th,td{border:1px solid #
 <tr><td>Steuern / Günstigerprüfung</td><td>plausibel als Näherung</td><td>Rechnet Sonderausgabenbasis mal Grenzsteuersatz minus Zulage. Keine echte Einkommensteuerberechnung.</td></tr>
 <tr><td>Rendite &amp; Kosten</td><td>plausibel als Kapitalprojektion</td><td>Rechnet jährliche Zuflüsse mit Netto-Rendite aus Rendite minus Kosten. Annahme: jährliche Einzahlung am Periodenende.</td></tr>
 <tr><td>Bestand &amp; Wechsel</td><td>plausibel als Kapitalpfadvergleich</td><td>Vergleicht Altvertrag fortführen, Neuansparen ohne Übertrag und Übertrag des Bestands abzüglich Wechselkosten. Garantien werden bewusst nur als Warnhinweis gezeigt.</td></tr>
-<tr><td>Auszahlung</td><td>plausibel als grobes Netto-Modell</td><td>Rechnet Kapital nach pauschalem Steuersatz und verteilt es linear über den Auszahlplan. Keine Verrentung, Rentenfaktoren oder Produktdetails.</td></tr>
+<tr><td>Auszahlung</td><td>plausibel als grobes Netto-Modell nach Anpassung</td><td>Unterscheidet Alt/Riester als lebenslanges 85er-Modell und Neu als Auszahlplan bis 85, längeren Auszahlplan oder Leibrentenmodell. Keine echten Rentenfaktoren oder Produktdetails.</td></tr>
 </table>
 
 <h2 id="getestete-technische-fälle">Getestete technische Fälle</h2>
@@ -47,7 +47,7 @@ table{border-collapse:collapse;width:100%;margin:12px 0}th,td{border:1px solid #
 <li>Ehepartner neu: Partner zahlt <code>120 EUR</code>, Hauptperson liegt unter Mindestbeitrag; im Modell keine abgeleitete neue Partnerzulage.</li>
 <li>Steuer: <code>1.200 EUR</code> Eigenbeitrag plus <code>175 EUR</code> Zulage bei <code>35 %</code> Grenzsteuersatz ergibt <code>306,25 EUR</code> zusätzliche Steuerwirkung.</li>
 <li>Rendite: <code>1.000 EUR</code> jährlicher Zufluss, <code>5 %</code>, drei Jahre ergibt <code>3.152,50 EUR</code>.</li>
-<li>Auszahlung: <code>120.000 EUR</code> Kapital, <code>25 %</code> Steuer, 20 Jahre Auszahlplan ergibt <code>375 EUR</code> netto pro Monat.</li>
+<li>Auszahlung: <code>120.000 EUR</code> Kapital, <code>25 %</code> Steuer, 85er Modellrate ab 65 ergibt <code>375 EUR</code> netto pro Monat; bei Betrachtungsalter 90 steigt die kumulierte Alt-/Leibrentenmodellzahlung weiter, während der neue Auszahlplan bis 85 im Modell bei der 85er-Summe stehen bleibt.</li>
 </ul>
 
 <h2 id="grenzen">Grenzen</h2>

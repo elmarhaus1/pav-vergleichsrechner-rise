@@ -19,7 +19,7 @@ Eine fachliche Korrektur wurde im Modul `Ehepartner / Haushalt` umgesetzt:
 | Steuern / Günstigerprüfung | plausibel als Näherung | Rechnet Sonderausgabenbasis mal Grenzsteuersatz minus Zulage. Keine echte Einkommensteuerberechnung. |
 | Rendite & Kosten | plausibel als Kapitalprojektion | Rechnet jährliche Zuflüsse mit Netto-Rendite aus Rendite minus Kosten. Annahme: jährliche Einzahlung am Periodenende. |
 | Bestand & Wechsel | plausibel als Kapitalpfadvergleich | Vergleicht Altvertrag fortführen, Neuansparen ohne Übertrag und Übertrag des Bestands abzüglich Wechselkosten. Garantien werden bewusst nur als Warnhinweis gezeigt. |
-| Auszahlung | plausibel als grobes Netto-Modell | Rechnet Kapital nach pauschalem Steuersatz und verteilt es linear über den Auszahlplan. Keine Verrentung, Rentenfaktoren oder Produktdetails. |
+| Auszahlung | plausibel als grobes Netto-Modell nach Anpassung | Unterscheidet Alt/Riester als lebenslanges 85er-Modell und Neu als Auszahlplan bis 85, längeren Auszahlplan oder Leibrentenmodell. Keine echten Rentenfaktoren oder Produktdetails. |
 
 ## Getestete technische Fälle
 
@@ -30,7 +30,7 @@ Die folgenden Fälle wurden per Node-Skript gegen die verwendeten Formeln geprü
 - Ehepartner neu: Partner zahlt `120 EUR`, Hauptperson liegt unter Mindestbeitrag; im Modell keine abgeleitete neue Partnerzulage.
 - Steuer: `1.200 EUR` Eigenbeitrag plus `175 EUR` Zulage bei `35 %` Grenzsteuersatz ergibt `306,25 EUR` zusätzliche Steuerwirkung.
 - Rendite: `1.000 EUR` jährlicher Zufluss, `5 %`, drei Jahre ergibt `3.152,50 EUR`.
-- Auszahlung: `120.000 EUR` Kapital, `25 %` Steuer, 20 Jahre Auszahlplan ergibt `375 EUR` netto pro Monat.
+- Auszahlung: `120.000 EUR` Kapital, `25 %` Steuer, 85er Modellrate ab 65 ergibt `375 EUR` netto pro Monat; bei Betrachtungsalter 90 steigt die kumulierte Alt-/Leibrentenmodellzahlung weiter, während der neue Auszahlplan bis 85 im Modell bei der 85er-Summe stehen bleibt.
 
 ## Grenzen
 
